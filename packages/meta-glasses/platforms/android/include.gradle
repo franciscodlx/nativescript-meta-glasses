@@ -1,0 +1,14 @@
+// Meta Wearables Device Access Toolkit for Android (Maven Central, com.meta.wearable).
+// The CLI copies the block below into the plugin's release AAR build and applies this file to
+// the app too. MockDeviceKit: compileOnly in the plugin, debug-only in the app.
+// (The CLI finds that block by searching for its keyword: keep it out of these comments.)
+dependencies {
+    def mwdatVersion = project.hasProperty('mwdatVersion') ? project.property('mwdatVersion') : '1.1.1'
+    implementation "com.meta.wearable:mwdat-core:$mwdatVersion"
+    implementation "com.meta.wearable:mwdat-camera:$mwdatVersion"
+    compileOnly "com.meta.wearable:mwdat-mockdevice:$mwdatVersion"
+    debugImplementation "com.meta.wearable:mwdat-mockdevice:$mwdatVersion"
+    implementation "androidx.activity:activity-ktx:1.10.1"
+    implementation "androidx.exifinterface:exifinterface:1.4.2"
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2"
+}

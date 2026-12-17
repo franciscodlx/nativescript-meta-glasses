@@ -1,0 +1,28 @@
+{
+  "name": "@franciscodlxdev/nativescript-meta-glasses-demo-vue",
+  "main": "src/app.ts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NativeScript-Vue app to try nativescript-meta-glasses with real or simulated Ray-Ban Meta glasses",
+  "dependencies": {
+    "@franciscodlxdev/nativescript-meta-glasses": "workspace:*",
+    "@nativescript/core": "~9.1.0",
+    "nativescript-vue": "^3.1.3"
+  },
+  "devDependencies": {
+    "@nativescript/android": "9.1.1",
+    "@nativescript/ios": "9.1.1",
+    "@nativescript/types": "~9.1.4",
+    "@nativescript/webpack": "~5.0.25",
+    "nativescript": "~9.1.2",
+    "typescript": "~6.0.0",
+    "vue-tsc": "^3.1.0"
+  },
+  "scripts": {
+    "ios": "ns run ios",
+    "android": "ns run android",
+    "build:ios": "ns build ios",
+    "build:android": "ns build android",
+    "typecheck": "vue-tsc -p tsconfig.json --noEmit"
+  }
+}

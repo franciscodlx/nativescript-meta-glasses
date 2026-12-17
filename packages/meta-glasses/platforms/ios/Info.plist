@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Merged into the app's Info.plist. The MWDAT block and the URL scheme are the app's own. -->
+<plist version="1.0">
+<dict>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Permite conectar con tus lentes Ray-Ban Meta.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>Permite conectar con tus lentes Ray-Ban Meta.</string>
+	<!-- The camera of the glasses streams over local Wi-Fi: without these two it fails. -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Permite que tu teléfono encuentre tus lentes por Wi-Fi y reciba su cámara.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_bonjour._tcp</string>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>bluetooth-central</string>
+		<string>bluetooth-peripheral</string>
+	</array>
+</dict>
+</plist>

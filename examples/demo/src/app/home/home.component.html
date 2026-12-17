@@ -1,0 +1,58 @@
+<ActionBar title="nativescript-meta-glasses"></ActionBar>
+
+<ScrollView>
+  <StackLayout class="page">
+    @if (!supported) {
+      <Label class="bad" textWrap="true" text="Solo funciona en iOS y Android."></Label>
+    }
+    @if (error(); as e) {
+      <Label class="bad" textWrap="true" [text]="e"></Label>
+    }
+
+    @if (status(); as s) {
+      <StackLayout class="card">
+        <Label [class]="s.ready ? 'badge ok-bg' : 'badge warn-bg'"
+          [text]="(s.ready ? 'LISTO' : 'FALTA ALGO') + (s.mock ? ' · SIMULADOS' : '')"></Label>
+        <GridLayout columns="*, auto" class="kv"><Label text="Registro"></Label><Label col="1" class="v" [text]="s.registration"></Label></GridLayout>
+        <GridLayout columns="*, auto" class="kv"><Label text="Lentes"></Label><Label col="1" class="v" [text]="s.devices + ' vinculados · ' + (s.activeDevice ? 'listos' : 'no listos')"></Label></GridLayout>
+        <GridLayout columns="*, auto" class="kv"><Label text="Permiso cámara"></Label><Label col="1" class="v" [text]="s.cameraPermission"></Label></GridLayout>
+        <GridLayout columns="*, auto" class="kv"><Label text="Sesión"></Label><Label col="1" class="v" [text]="s.session"></Label></GridLayout>
+        <GridLayout columns="*, auto" class="kv"><Label text="Cámara"></Label><Label col="1" class="v" [text]="s.camera"></Label></GridLayout>
+        <GridLayout columns="*, auto" class="kv"><Label text="Actualización"></Label><Label col="1" class="v" [text]="s.updateRequired"></Label></GridLayout>
+        <Label class="note" textWrap="true" [text]="s.detail"></Label>
+      </StackLayout>
+    } @else {
+      <ActivityIndicator busy="true"></ActivityIndicator>
+    }
+    @if (busy(); as b) {
+      <Label class="busy" [text]="b + '…'"></Label>
+    }
+
+    <Label class="section" text="1 · Autorizar"></Label>
+    <Button class="btn" text="Conectar con Meta AI" [isEnabled]="!busy() && supported" (tap)="register()"></Button>
+    <Button class="btn" text="Permiso de cámara" [isEnabled]="!busy() && supported" (tap)="permission()"></Button>
+
+    <Label class="section" text="2 · Usar"></Label>
+    <Button class="btn primary" text="Tomar foto" [isEnabled]="!busy() && supported" (tap)="takePhoto()"></Button>
+    <Button class="btn" text="Medir 5 fotos" [isEnabled]="!busy() && supported" (tap)="benchmark()"></Button>
+    <Button class="btn" text="Ruta de audio" [isEnabled]="!busy() && supported" (tap)="audio()"></Button>
+
+    <Label class="section" text="3 · Cerrar"></Label>
+    <Button class="btn" text="Cerrar cámara" [isEnabled]="!busy() && supported" (tap)="stopCamera()"></Button>
+    <Button class="btn" text="Desconectar" [isEnabled]="!busy() && supported" (tap)="disconnect()"></Button>
+    <Button class="btn" text="Quitar autorización" [isEnabled]="!busy() && supported" (tap)="unregister()"></Button>
+
+    <Label class="section" text="Sin lentes (solo debug)"></Label>
+    <Button class="btn" [text]="status()?.mock ? 'Apagar lentes simulados' : 'Usar lentes simulados'" [isEnabled]="!busy() && supported" (tap)="toggleMock()"></Button>
+
+    @if (photo(); as p) {
+      <Image [src]="src(p)" stretch="aspectFit" height="260" class="photo"></Image>
+      <Label class="note" [text]="p.width + '×' + p.height + ' (original ' + p.originalWidth + '×' + p.originalHeight + ') · ' + p.latencyMs + ' ms'"></Label>
+    }
+
+    <Label class="section" text="Registro"></Label>
+    @for (entry of log(); track $index) {
+      <Label [class]="entry.ok ? 'mono' : 'mono bad'" textWrap="true" [text]="(entry.at | date: 'mediumTime') + ' ' + entry.text"></Label>
+    }
+  </StackLayout>
+</ScrollView>

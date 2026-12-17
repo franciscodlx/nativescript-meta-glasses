@@ -1,0 +1,54 @@
+{
+  "name": "@franciscodlxdev/nativescript-meta-glasses",
+  "version": "0.1.0",
+  "description": "Ray-Ban Meta glasses for NativeScript (Angular, Vue, plain TS): Meta Wearables Device Access Toolkit (iOS + Android) behind one typed API — registration with Meta AI, camera permission, photos, audio route and simulated glasses.",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "sideEffects": true,
+  "files": [
+    "dist",
+    "platforms",
+    "nativescript.config.ts",
+    "!**/__tests__",
+    "!**/__fixtures__"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "nativescript": {
+    "platforms": {
+      "ios": "9.0.0",
+      "android": "9.0.0"
+    }
+  },
+  "keywords": [
+    "nativescript",
+    "nativescript-angular",
+    "nativescript-vue",
+    "nativescript-plugin",
+    "meta",
+    "ray-ban",
+    "smart-glasses",
+    "wearables",
+    "mwdat"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/franciscodlx/nativescript-meta-glasses.git",
+    "directory": "packages/meta-glasses"
+  },
+  "author": "Francisco (https://github.com/franciscodlx)",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/franciscodlx/nativescript-meta-glasses/issues"
+  },
+  "homepage": "https://github.com/franciscodlx/nativescript-meta-glasses/tree/main/packages/meta-glasses#readme",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "peerDependencies": {
+    "@nativescript/core": ">=9.0.0"
+  }
+}

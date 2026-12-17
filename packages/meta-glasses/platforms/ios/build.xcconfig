@@ -1,0 +1,10 @@
+// Meta Wearables DAT needs iOS 17.2.
+IPHONEOS_DEPLOYMENT_TARGET = 17.2
+
+// The simulated glasses (MWDATMockDevice) are compiled under `#if DEBUG`; NativeScript's
+// template defines DEBUG for Clang only.
+SWIFT_ACTIVE_COMPILATION_CONDITIONS[config=Debug] = $(inherited) DEBUG
+
+// NativeScript's template compiles Swift 4.2; the controller's os.Logger interpolation
+// (`privacy: .public`) needs Swift 5.
+SWIFT_VERSION = 5.0
