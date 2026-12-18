@@ -215,8 +215,8 @@ Cómo queda fuera de release: en **Android**, MockDeviceKit es `debugImplementat
 
 Lo aprendido al probar con lentes reales:
 
-- **Una sola app a la vez.** Solo una app que use el toolkit puede usar los lentes ([documentado por Meta](https://github.com/meta/meta-wearables-dat-ios/tree/main/samples/BirdSpotter)). Si otra está autorizada o abierta, la tuya verá 0 lentes y el permiso no se podrá pedir: `requestCameraPermission()` falla al instante con `NO_DEVICE` y `detail` lo explica. Cierra la otra app o quítale la autorización.
-- **Tras autorizar, Meta AI tarda unos segundos en mostrar los lentes.** Si pides el permiso justo después de `register()`, puede fallar con `NO_DEVICE`; espera a que `status.devices` sea mayor que 0.
+- **Una sola app a la vez.** Solo una app que use el toolkit puede usar los lentes ([documentado por Meta](https://github.com/meta/meta-wearables-dat-ios/tree/main/samples/BirdSpotter)). Si otra está autorizada o abierta, la tuya verá 0 lentes y el permiso no se podrá pedir: `requestCameraPermission()` espera hasta 5 s a que aparezcan y, si no, falla con `NO_DEVICE` y `detail` lo explica. Cierra la otra app o quítale la autorización.
+- **Tras autorizar, Meta AI tarda unos segundos en mostrar los lentes.** Por eso `requestCameraPermission()` espera hasta 5 s a que `status.devices` sea mayor que 0 antes de fallar con `NO_DEVICE`.
 - **La cámara usa la red Wi-Fi de los lentes.** Al transmitir, el teléfono se cambia a esa red: `ns run` (debug con LiveSync) pierde la conexión con tu Mac. Prueba con lentes reales en **release** (o con lentes simulados en debug).
 - **La primera foto tarda**: abre sesión, cámara y la red de los lentes. Llama `startCamera()` antes si sabes que vas a necesitar fotos.
 - **Cierra la cámara** cuando no la uses (`stopCamera()`): mantenerla abierta gasta batería y calienta los lentes.

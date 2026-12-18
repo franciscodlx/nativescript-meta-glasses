@@ -14,7 +14,8 @@ Primera versión de `@franciscodlxdev/nativescript-meta-glasses`.
 - El plugin agrega al `Info.plist` los permisos de Bluetooth y red local y los modos en segundo plano, y fija iOS 17.2 y Swift 5.
 - Estado en vivo (`addStatusListener`) con un `detail` que explica qué falta.
 - Recuperación: sesión en pausa que se reanuda, cámara que se reabre si el stream se cae, sesiones o cámaras colgadas que se cierran y reintentan, y tope de tiempo en cada llamada.
-- Permiso de cámara que falla al instante con `NO_DEVICE` cuando la app no ve lentes (otra app del toolkit los usa).
+- Permiso de cámara que falla con `NO_DEVICE` (tras esperar hasta 5 s a que aparezcan) cuando la app no ve lentes (otra app del toolkit los usa).
+- iOS: cuando los lentes cierran la sesión, el error trae el motivo que anuncia el SDK (por ejemplo `UPDATE_REQUIRED` si la app de los lentes pide actualización) en lugar de un `SESSION_FAILED` genérico; el mensaje de actualización indica Meta AI → Conexiones de apps.
 - Ruta de audio (`getAudioRoute`).
 - Lentes simulados con MockDeviceKit en builds debug (en Android, el kit solo entra en la app debug).
 - La vuelta desde Meta AI la recibe el plugin (delegado de la app en iOS, intent en Android).
