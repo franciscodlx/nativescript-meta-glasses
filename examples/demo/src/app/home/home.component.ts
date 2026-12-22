@@ -10,6 +10,7 @@ import { NativeScriptCommonModule } from '@nativescript/angular';
 import {
   MetaGlasses,
   MetaGlassesError,
+  type GlassesFrame,
   type GlassesPhoto,
   type GlassesStatus,
 } from '@franciscodlxdev/nativescript-meta-glasses';
@@ -43,10 +44,22 @@ export class HomeComponent implements OnInit, OnDestroy {
   readonly photo = signal<GlassesPhoto | null>(null);
   readonly log = signal<LogEntry[]>([]);
   private unsubscribe: (() => void) | null = null;
+  readonly frame = signal<GlassesFrame | null>(null);
+  readonly previewing = signal(false);
+  readonly liveFps = signal(0);
+  private frameTimes: number[] = [];
+  private stopFrames: (() => void) | null = null;
 
   ngOnInit(): void {
     // Zoneless: signals update the view wherever the native callback lands.
     this.unsubscribe = MetaGlasses.addStatusListener((s) => this.status.set(s));
+    // Live preview: every frame replaces the previous one; the measured fps is what really arrives.
+    this.stopFrames = MetaGlasses.addFrameListener((f) => {
+      const now = Date.now();
+      this.frameTimes = [...this.frameTimes, now].filter((t) => now - t < 2000);
+      this.liveFps.set(this.frameTimes.length / 2);
+      this.frame.set(f);
+    });
     MetaGlasses.configure().then(
       (s) => this.status.set(s),
       (e: unknown) => this.error.set(this.describe(e))
@@ -55,10 +68,11 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.unsubscribe?.();
+    this.stopFrames?.();
   }
 
   /** file:// URI → path for <Image src>. */
-  src(photo: GlassesPhoto): string {
+  src(photo: GlassesPhoto | GlassesFrame): string {
     return photo.uri.replace(/^file:\/\//, '');
   }
 
@@ -117,8 +131,30 @@ export class HomeComponent implements OnInit, OnDestroy {
         : 'no disponible';
     });
 
-  stopCamera = () => this.act('Cerrar cámara', () => MetaGlasses.stopCamera());
-  disconnect = () => this.act('Desconectar', () => MetaGlasses.disconnect());
+  togglePreview = () =>
+    this.previewing()
+      ? this.act('Vista en vivo', async () => {
+          await MetaGlasses.stopPreview();
+          this.previewing.set(false);
+          return 'detenida';
+        })
+      : this.act('Vista en vivo', async () => {
+          await MetaGlasses.startPreview({ fps: 8 });
+          this.previewing.set(true);
+          return '8 fps pedidos';
+        });
+
+  // stopCamera and disconnect end the preview natively too.
+  stopCamera = () =>
+    this.act('Cerrar cámara', async () => {
+      await MetaGlasses.stopCamera();
+      this.previewing.set(false);
+    });
+  disconnect = () =>
+    this.act('Desconectar', async () => {
+      await MetaGlasses.disconnect();
+      this.previewing.set(false);
+    });
   unregister = () =>
     this.act('Quitar autorización', () => MetaGlasses.unregister());
   toggleMock = () =>

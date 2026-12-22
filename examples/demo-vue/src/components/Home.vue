@@ -30,10 +30,15 @@
           <Button class="btn primary" text="Tomar foto" :isEnabled="enabled" @tap="takePhoto" />
           <Button class="btn" text="Medir 5 fotos" :isEnabled="enabled" @tap="benchmark" />
           <Button class="btn" text="Ruta de audio" :isEnabled="enabled" @tap="audio" />
+          <Button class="btn" :text="previewing ? 'Detener vista en vivo' : 'Vista en vivo'" :isEnabled="enabled" @tap="togglePreview" />
+          <template v-if="previewing && frame">
+            <Image :src="frame.uri.replace(/^file:\/\//, '')" stretch="aspectFit" height="260" class="photo" loadMode="sync" />
+            <Label class="note" :text="`${frame.width}×${frame.height} · ${liveFps.toFixed(1)} fps · #${frame.seq}`" />
+          </template>
 
           <Label class="section" text="3 · Cerrar" />
-          <Button class="btn" text="Cerrar cámara" :isEnabled="enabled" @tap="act('Cerrar cámara', () => MetaGlasses.stopCamera())" />
-          <Button class="btn" text="Desconectar" :isEnabled="enabled" @tap="act('Desconectar', () => MetaGlasses.disconnect())" />
+          <Button class="btn" text="Cerrar cámara" :isEnabled="enabled" @tap="act('Cerrar cámara', () => closing(MetaGlasses.stopCamera))" />
+          <Button class="btn" text="Desconectar" :isEnabled="enabled" @tap="act('Desconectar', () => closing(MetaGlasses.disconnect))" />
           <Button class="btn" text="Quitar autorización" :isEnabled="enabled" @tap="act('Quitar autorización', () => MetaGlasses.unregister())" />
 
           <Label class="section" text="Sin lentes (solo debug)" />
@@ -65,6 +70,7 @@ import { computed, onMounted, onUnmounted, ref } from 'nativescript-vue';
 import {
   MetaGlasses,
   MetaGlassesError,
+  type GlassesFrame,
   type GlassesPhoto,
   type GlassesStatus,
 } from '@franciscodlxdev/nativescript-meta-glasses';
@@ -140,6 +146,37 @@ const audio = () =>
 
 let unsubscribe: (() => void) | null = null;
 
+const frame = ref<GlassesFrame | null>(null);
+const previewing = ref(false);
+const liveFps = ref(0);
+let frameTimes: number[] = [];
+// Live preview: every frame replaces the previous one; the measured fps is what really arrives.
+const stopFrames = MetaGlasses.addFrameListener((f) => {
+  const now = Date.now();
+  frameTimes = [...frameTimes, now].filter((t) => now - t < 2000);
+  liveFps.value = frameTimes.length / 2;
+  frame.value = f;
+});
+
+const togglePreview = () =>
+  previewing.value
+    ? act('Vista en vivo', async () => {
+        await MetaGlasses.stopPreview();
+        previewing.value = false;
+        return 'detenida';
+      })
+    : act('Vista en vivo', async () => {
+        await MetaGlasses.startPreview({ fps: 8 });
+        previewing.value = true;
+        return '8 fps pedidos';
+      });
+
+// stopCamera and disconnect end the preview natively too.
+const closing = async (fn: () => Promise<void>) => {
+  await fn();
+  previewing.value = false;
+};
+
 onMounted(() => {
   unsubscribe = MetaGlasses.addStatusListener((s) => (status.value = s));
   MetaGlasses.configure().then(
@@ -148,5 +185,8 @@ onMounted(() => {
   );
 });
 
-onUnmounted(() => unsubscribe?.());
+onUnmounted(() => {
+  unsubscribe?.();
+  stopFrames();
+});
 </script>

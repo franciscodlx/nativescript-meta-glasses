@@ -14,13 +14,24 @@ public final class MetaGlassesBridge: NSObject {
   public typealias Callback = (String?, String?, String?) -> Void
 
   private var statusListener: ((String) -> Void)?
-  private lazy var controller = GlassesController { [weak self] status in
-    guard let json = Self.json(status) else { return }
-    self?.statusListener?(json)
-  }
+  private var frameListener: ((String) -> Void)?
+  private lazy var controller = GlassesController(
+    emit: { [weak self] status in
+      guard let json = Self.json(status) else { return }
+      self?.statusListener?(json)
+    },
+    onFrame: { [weak self] frame in
+      // Frames are encoded off the main thread; JavaScript runs on the main thread.
+      guard let json = Self.json(frame) else { return }
+      DispatchQueue.main.async { self?.frameListener?(json) }
+    })
 
   public func setStatusListener(_ listener: ((String) -> Void)?) {
     statusListener = listener
+  }
+
+  public func setFrameListener(_ listener: ((String) -> Void)?) {
+    frameListener = listener
   }
 
   /// Meta AI's callback URL (registration and permission). true when it was one.
@@ -72,6 +83,16 @@ public final class MetaGlassesBridge: NSObject {
         jpegQuality: CGFloat((options["jpegQuality"] as? NSNumber)?.doubleValue ?? 0.7),
         includeBase64: options["includeBase64"] as? Bool ?? false,
         timeout: timeout)
+    case "startPreview":
+      try await controller.startPreview(
+        PreviewConfig(
+          fps: (options["fps"] as? NSNumber)?.doubleValue ?? 5,
+          maxSide: CGFloat((options["maxSide"] as? NSNumber)?.doubleValue ?? 480),
+          jpegQuality: CGFloat((options["jpegQuality"] as? NSNumber)?.doubleValue ?? 0.5),
+          includeBase64: options["includeBase64"] as? Bool ?? false),
+        timeout: timeout)
+      return nil
+    case "stopPreview": controller.stopPreview(); return nil
     case "stopCamera": controller.stopCamera(); return nil
     case "disconnect": await controller.disconnect(); return nil
     case "getAudioRoute": return audioRoute()

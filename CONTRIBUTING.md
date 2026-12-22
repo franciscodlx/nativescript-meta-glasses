@@ -19,6 +19,9 @@ El plugin trae su código nativo en `packages/meta-glasses/platforms`:
 
 El controlador nativo (`GlassesController.swift` / `.kt`) es el mismo de [rn-meta-glasses](https://github.com/franciscodlx/rn-meta-glasses), [flutter_meta_glasses](https://github.com/franciscodlx/flutter_meta_glasses) y [capacitor-meta-glasses](https://github.com/franciscodlx/capacitor-meta-glasses), probado con lentes reales. Si lo cambias aquí, cámbialo también allá.
 
+
+> **Si cambias el código nativo del plugin** (`platforms/`), el CLI puede reutilizar el AAR anterior y la app falla en tiempo de ejecución (por ejemplo `MetaGlassesBridge.FrameListener is not a constructor`). Limpia y reinstala: `pnpm exec ns clean` en la demo y `pnpm install --force` en la raíz (`ns clean` borra también `node_modules`).
+
 ## Correr las demos
 
 ```sh

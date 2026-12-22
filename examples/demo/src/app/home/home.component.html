@@ -36,6 +36,11 @@
     <Button class="btn primary" text="Tomar foto" [isEnabled]="!busy() && supported" (tap)="takePhoto()"></Button>
     <Button class="btn" text="Medir 5 fotos" [isEnabled]="!busy() && supported" (tap)="benchmark()"></Button>
     <Button class="btn" text="Ruta de audio" [isEnabled]="!busy() && supported" (tap)="audio()"></Button>
+    <Button class="btn" [text]="previewing() ? 'Detener vista en vivo' : 'Vista en vivo'" [isEnabled]="!busy() && supported" (tap)="togglePreview()"></Button>
+    @if (previewing() && frame(); as f) {
+      <Image [src]="src(f)" stretch="aspectFit" height="260" class="photo" loadMode="sync"></Image>
+      <Label class="note" [text]="f.width + '×' + f.height + ' · ' + liveFps().toFixed(1) + ' fps · #' + f.seq"></Label>
+    }
 
     <Label class="section" text="3 · Cerrar"></Label>
     <Button class="btn" text="Cerrar cámara" [isEnabled]="!busy() && supported" (tap)="stopCamera()"></Button>

@@ -36,10 +36,15 @@ class MetaGlassesBridge(activity: Activity?) : ActivityHost {
     fun onStatus(status: String)
   }
 
+  interface FrameListener {
+    fun onFrame(frame: String)
+  }
+
   private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
   private val app: Application = (activity?.application ?: currentApplication())
   private var current = WeakReference(activity)
   private var listener: Listener? = null
+  @Volatile private var frameListener: FrameListener? = null
 
   private val lifecycle = object : Application.ActivityLifecycleCallbacks {
     override fun onActivityResumed(activity: Activity) { current = WeakReference(activity) }
@@ -56,6 +61,11 @@ class MetaGlassesBridge(activity: Activity?) : ActivityHost {
     host = this,
     mock = MockSupport(),
     emit = { status -> listener?.onStatus(JSONObject(status).toString()) },
+    // Frames are encoded off the main thread; NativeScript runs JavaScript on the main thread.
+    onFrame = { frame ->
+      val json = JSONObject(frame).toString()
+      scope.launch { frameListener?.onFrame(json) }
+    },
   )
 
   init {
@@ -64,6 +74,10 @@ class MetaGlassesBridge(activity: Activity?) : ActivityHost {
 
   fun setStatusListener(listener: Listener?) {
     this.listener = listener
+  }
+
+  fun setFrameListener(listener: FrameListener?) {
+    frameListener = listener
   }
 
   fun call(method: String, args: String, callback: Callback) {
@@ -103,6 +117,15 @@ class MetaGlassesBridge(activity: Activity?) : ActivityHost {
         val quality = (options.optDouble("jpegQuality", 0.7) * 100).toInt().coerceIn(1, 100)
         controller.capturePhoto(options.optInt("maxSide", 1024), quality, options.optBoolean("includeBase64", false), timeout)
       }
+      "startPreview" -> {
+        val quality = (options.optDouble("jpegQuality", 0.5) * 100).toInt().coerceIn(1, 100)
+        controller.startPreview(
+          PreviewConfig(options.optDouble("fps", 5.0), options.optInt("maxSide", 480), quality, options.optBoolean("includeBase64", false)),
+          timeout,
+        )
+        null
+      }
+      "stopPreview" -> { controller.stopPreview(); null }
       "stopCamera" -> { controller.stopCamera(); null }
       "disconnect" -> { controller.disconnect(); null }
       "getAudioRoute" -> controller.audioRoute()

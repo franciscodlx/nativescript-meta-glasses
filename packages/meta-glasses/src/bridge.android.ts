@@ -9,11 +9,13 @@ declare const dev: {
         new (activity: android.app.Activity | null): {
           call(method: string, args: string, callback: object): void;
           setStatusListener(listener: object | null): void;
+          setFrameListener(listener: object | null): void;
         };
         Callback: new (impl: {
           done(result: string | null, code: string | null, message: string | null): void;
         }) => object;
         Listener: new (impl: { onStatus(status: string): void }) => object;
+        FrameListener: new (impl: { onFrame(frame: string): void }) => object;
       };
     };
   };
@@ -45,6 +47,12 @@ export function createBridge(): Bridge {
       get().setStatusListener(
         listener
           ? new MetaGlassesBridge.Listener({ onStatus: (s) => listener(s) })
+          : null
+      ),
+    setFrameListener: (listener) =>
+      get().setFrameListener(
+        listener
+          ? new MetaGlassesBridge.FrameListener({ onFrame: (f) => listener(f) })
           : null
       ),
     handleUrl: async () => false,

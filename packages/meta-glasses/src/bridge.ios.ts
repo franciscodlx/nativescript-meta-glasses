@@ -5,6 +5,7 @@ import type { Bridge, BridgeCallback } from './native';
 interface NativeBridge {
   callArgsCallback(method: string, args: string, callback: BridgeCallback): void;
   setStatusListener(listener: ((status: string) => void) | null): void;
+  setFrameListener(listener: ((frame: string) => void) | null): void;
   handleUrlCallback(url: string, callback: (handled: boolean) => void): void;
 }
 
@@ -39,6 +40,7 @@ export function createBridge(): Bridge {
     call: (method, args, callback) =>
       get().callArgsCallback(method, args, callback),
     setStatusListener: (listener) => get().setStatusListener(listener),
+    setFrameListener: (listener) => get().setFrameListener(listener),
     handleUrl: (url) =>
       new Promise((resolve) => get().handleUrlCallback(url, resolve)),
   };

@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import type { NativePhoto, NativeStatus, Spec } from '../native';
+import type { NativeFrame, NativePhoto, NativeStatus, Spec } from '../native';
 
 export const status = (
   overrides: Partial<NativeStatus> = {}
@@ -31,12 +31,14 @@ export const photo = (overrides: Partial<NativePhoto> = {}): NativePhoto => ({
 });
 
 type Listener = (s: NativeStatus) => void;
+type FrameListener = (f: NativeFrame) => void;
 
 /** A fake native Spec: every method is a vi.fn with a sensible default. */
 export function fakeNative(
   overrides: Partial<Record<keyof Spec, unknown>> = {}
 ) {
   const listeners = new Set<Listener>();
+  const frameListeners = new Set<FrameListener>();
   const native = {
     isSupported: vi.fn(() => true),
     configure: vi.fn(async () => status()),
@@ -48,6 +50,8 @@ export function fakeNative(
     connect: vi.fn(async () => undefined),
     startCamera: vi.fn(async () => undefined),
     capturePhoto: vi.fn(async () => photo()),
+    startPreview: vi.fn(async () => undefined),
+    stopPreview: vi.fn(async () => undefined),
     stopCamera: vi.fn(async () => undefined),
     disconnect: vi.fn(async () => undefined),
     getAudioRoute: vi.fn(async () => ({
@@ -59,6 +63,10 @@ export function fakeNative(
     })),
     enableMock: vi.fn(async () => undefined),
     disableMock: vi.fn(async () => undefined),
+    onFrame: (listener: FrameListener) => {
+      frameListeners.add(listener);
+      return { remove: () => frameListeners.delete(listener) };
+    },
     onStatusChange: (listener: Listener) => {
       listeners.add(listener);
       return { remove: () => listeners.delete(listener) };
@@ -66,12 +74,15 @@ export function fakeNative(
     ...overrides,
   };
   const emit = (s: NativeStatus) => listeners.forEach((l) => l(s));
+  const emitFrame = (f: NativeFrame) => frameListeners.forEach((l) => l(f));
 
   return {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- fakes are jest-style mocks
     native: native as unknown as Spec & Record<keyof Spec, any>,
     emit,
+    emitFrame,
     listeners,
+    frameListeners,
   };
 }
 
